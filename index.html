@@ -46,6 +46,73 @@
         .gold-gradient-border {
             border-image: linear-gradient(to right, #0F294A, #D4AF37, #0F294A) 1;
         }
+
+        /* Adaptation complémentaire pour smartphones */
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+        img, video, iframe { max-width: 100%; }
+        button, a, input, select, textarea { touch-action: manipulation; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        input, select, textarea { max-width: 100%; }
+        #mobile-menu { max-height: calc(100dvh - 5rem); overflow-y: auto; }
+        #detail-modal { overflow-y: auto; overscroll-behavior: contain; }
+
+        @media (max-width: 640px) {
+            body { font-size: 14px; }
+            header .h-20 { height: 4.25rem; }
+            header .w-12.h-12 { width: 2.65rem; height: 2.65rem; }
+            header .font-serif.text-lg { font-size: 1rem; }
+            header [class*="text-[11px]"] { max-width: 13rem; line-height: 1.25; }
+            .hero-pattern .py-16 { padding-top: 2.75rem; padding-bottom: 3.5rem; }
+            .hero-pattern h1 { font-size: clamp(1.75rem, 8vw, 2.35rem); line-height: 1.15; }
+            .hero-pattern p { overflow-wrap: anywhere; }
+            .hero-pattern .grid { margin-top: 2rem; }
+            main .max-w-7xl { max-width: 100%; }
+            main .px-4 { padding-left: 1rem; padding-right: 1rem; }
+            main .py-12 { padding-top: 2rem; padding-bottom: 2rem; }
+            main .py-10 { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+            main .py-16 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+            main h1 { font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.2; }
+            main h2 { overflow-wrap: anywhere; }
+            main .rounded-3xl { border-radius: 1.15rem; }
+            main .p-10 { padding: 1.25rem; }
+            main .p-8 { padding: 1.15rem; }
+            main .p-6 { padding: 1rem; }
+            main .gap-8 { gap: 1.25rem; }
+            main .gap-6 { gap: 1rem; }
+            main .gap-5 { gap: .85rem; }
+            main .gap-4 { gap: .75rem; }
+            main .text-3xl { font-size: 1.65rem; line-height: 1.2; }
+            main .text-2xl { font-size: 1.35rem; line-height: 1.25; }
+            main .text-xl { font-size: 1.15rem; }
+            main .text-lg { font-size: 1rem; }
+            main .flex-wrap > button, main .flex-wrap > a { max-width: 100%; }
+            #global-search-input { min-width: 0; font-size: 16px; }
+            #global-search-results { position: relative; left: auto; right: auto; max-height: 55vh; }
+            #filieres-search, #filiere-search { width: 100%; }
+            #filiere-level-filter, #filiere-faculty-filter { width: 100%; min-width: 0; }
+            #news-category-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #news-category-filters button { width: 100%; padding: .65rem .5rem; }
+            #filieres-count { font-size: .75rem; }
+            .view-section .grid { min-width: 0; }
+            .view-section [class*="grid-cols-"] { min-width: 0; }
+            .view-section article, .view-section [class*="rounded-2xl"] { min-width: 0; }
+            .view-section p, .view-section h3, .view-section h4 { overflow-wrap: anywhere; }
+            #detail-modal { padding: .5rem; align-items: flex-end; }
+            #detail-modal > div, #detail-modal .modal-panel { width: 100%; max-width: 100%; max-height: 90dvh; overflow-y: auto; border-radius: 1.25rem 1.25rem .75rem .75rem; }
+            #modal-body { padding: 1rem !important; }
+            #modal-body .text-2xl { font-size: 1.25rem; }
+            #toast-notification { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: none; }
+            footer { padding-left: 1rem; padding-right: 1rem; }
+            footer .flex { flex-wrap: wrap; }
+        }
+
+        @media (max-width: 380px) {
+            .hero-pattern h1 { font-size: 1.65rem; }
+            #news-category-filters { grid-template-columns: 1fr; }
+            header .gap-3\.5 { gap: .5rem; }
+            main .text-4xl { font-size: 1.8rem; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-ucao-navy selection:text-ucao-gold flex flex-col min-h-screen">
@@ -117,7 +184,7 @@
 
                 <!-- Bouton Menu Mobile -->
                 <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl text-ucao-navy hover:bg-slate-100 focus:outline-none border border-slate-200">
+                    <button id="mobile-menu-btn" aria-label="Ouvrir ou fermer le menu" aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl text-ucao-navy hover:bg-slate-100 focus:outline-none border border-slate-200">
                         <i data-lucide="menu" class="w-6 h-6"></i>
                     </button>
                 </div>
@@ -1281,8 +1348,33 @@
         }
 
         function toggleMobileMenu() {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            const isOpening = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (button) button.setAttribute('aria-expanded', String(isOpening));
         }
+
+        // Fermer le menu mobile avec Échap et après un clic en dehors du menu.
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const menu = document.getElementById('mobile-menu');
+                const button = document.getElementById('mobile-menu-btn');
+                if (menu && !menu.classList.contains('hidden')) {
+                    menu.classList.add('hidden');
+                    if (button) button.setAttribute('aria-expanded', 'false');
+                }
+            }
+        });
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-btn');
+            if (menu && button && !menu.classList.contains('hidden') &&
+                !menu.contains(event.target) && !button.contains(event.target)) {
+                menu.classList.add('hidden');
+                button.setAttribute('aria-expanded', 'false');
+            }
+        });
 
         // --- 4. RECHERCHE GLOBALE EN TEMPS RÉEL (ACCUEIL) ---
         function handleGlobalSearch(query) {
